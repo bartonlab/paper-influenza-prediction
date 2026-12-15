@@ -65,7 +65,9 @@ until its results are brought into `data/plotting/inputs/`.
 | Simulation-based EMD prediction | `inputs/emd/` | 4, S8–S12, S17–S19 |
 | Background fitness and clade frequencies | `inputs/background/`, `inputs/clades/` | 5, S13–S15 |
 
-# Software dependencies
+# System requirements
+
+## Software dependencies
 
 * **Analysis:** Julia 1.10 or later. The package versions tested are pinned in
   `julia/FluGEM/Manifest.toml`; see the
@@ -75,6 +77,18 @@ until its results are brought into `data/plotting/inputs/`.
   `environment-plotting.yml` is a conda environment with the tested versions. gemmi and
   freesasa are needed only to redo the structure preprocessing; the plotting inputs
   already contain its results.
+
+## Tested operating systems and versions
+
+* **Analysis:** macOS 26.3 (Apple silicon) with Julia 1.10.0.
+* **Figures:** Python 3.14.7, as pinned in `environment-plotting.yml`.
+
+## Hardware requirements
+
+No GPU or other specialized hardware is required. The analysis was tested on a laptop with a
+10-core Apple M1 Pro processor and 16 GB of RAM; each MAP fit for H3N2 HA uses about 4 GB.
+Fixation-probability prediction at the production setting is meant for a computing cluster;
+see the [runtimes](julia/FluGEM/README.md#software-dependencies) in the Julia README.
 
 # Installation and use
 
