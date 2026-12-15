@@ -124,6 +124,12 @@ python -m unittest discover -s tests
 The tests that check data provenance against the archived original files need a local
 `archive/` folder, which is not part of the repository, and fail without it.
 
+# Data availability
+
+GISAID isolate and sequence accession numbers for each influenza A subtype and gene segment
+are provided as CSV files in the [`data/accessions/`](data/accessions/) directory. Original
+sequence data are available through GISAID, subject to its Database Access Agreement.
+
 # License
 
 This repository is dual licensed as [GPL-3.0](LICENSE-GPL) (source code) and
