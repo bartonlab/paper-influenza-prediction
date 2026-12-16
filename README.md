@@ -127,7 +127,10 @@ The tests that check data provenance against the archived original files need a 
 # Data availability
 
 GISAID isolate and sequence accession numbers for each influenza A subtype and gene segment
-are provided as CSV files in the [`data/accessions/`](data/accessions/) directory. Original
+are provided as CSV files in the [`data/accessions/`](data/accessions/) directory. The
+corresponding GISAID acknowledgement tables are provided in
+[`data/gisaid_acknowledgements/`](data/gisaid_acknowledgements/). See
+[`data/README.md`](data/README.md) for the study periods and further details. Original
 sequence data are available through GISAID, subject to its Database Access Agreement.
 
 # License
