@@ -15,6 +15,8 @@
 #   --initial-date YYYY-MM-DD    first day of data used to fit the selection coefficients
 #                                (default: start of the study window, 2009-01-01 for H3N2, 2009-05-01 for H1N1)
 #   --fasta PATH                 input FASTA (default data/raw/<subtype>_<protein>.fasta)
+#   --protein-length N           expected aligned length (default HA 566, NA 469), for a short
+#                                alignment such as the synthetic one in notebook 3
 #   --task-id K                  SLURM array index: prediction date = 2012-01-01 + (K - 1) months, K = 1..85
 #
 #   SLURM arrays may also use the positional form:  run_emd_prediction.jl <task_id> [subtype] [protein]
@@ -93,6 +95,7 @@ config = PredictionConfig(
     region              = "all",
     # --- study inputs (clade labels come from the FASTA headers) ---
     fasta_path          = fasta_path,
+    protein_length      = expected_protein_length(opts, protein),
     start_date          = start_date,
     stop_date           = stop_date,
     tstep               = 10.0,

@@ -87,7 +87,7 @@ until its results are brought into `data/plotting/inputs/`.
 
 No GPU or other specialized hardware is required. The analysis was tested on a laptop with a
 10-core Apple M1 Pro processor and 16 GB of RAM; each MAP fit for H3N2 HA uses about 4 GB.
-Fixation-probability prediction at the production setting is meant for a computing cluster;
+Fixation-probability prediction at the paper's setting is meant for a computing cluster;
 see the [runtimes](julia/FluGEM/README.md#software-dependencies) in the Julia README.
 
 # Installation and use

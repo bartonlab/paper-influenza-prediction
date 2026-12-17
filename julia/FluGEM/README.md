@@ -56,7 +56,7 @@ julia/FluGEM/
 ├── data/                        # layout and formats in data/README.md; data not tracked
 │   ├── raw/  derived/study/  derived/legacy/
 │   └── examples/                # tiny synthetic inputs (tracked)
-└── notebooks/                   # quick, reproducible checks on synthetic data
+└── notebooks/                   # quick checks on synthetic data, one per task
     ├── 01_map_estimation_quickcheck.ipynb
     ├── 02_fixation_prediction_quickcheck.ipynb
     └── 03_emd_prediction_quickcheck.ipynb
@@ -80,6 +80,7 @@ tracked.
   | StatsBase, DataStructures | 0.34.3, 0.18.20 | utilities |
   | JuMP, MathOptInterface, HiGHS | 1.23.3, 1.33.0, 1.11.0 | EMD as a linear program (task 3) |
   | Optim, LineSearches | 2.0.1, 7.6.0 | MLR baseline (task 3) |
+  | CairoMakie | 0.15.15 | the diagnostic figure in the task 1 notebook (notebooks only) |
 
   Standard libraries: Dates, DelimitedFiles, LinearAlgebra, Random, Statistics, TOML.
 * **Jupyter with IJulia**, only for the notebooks.
@@ -88,9 +89,10 @@ Runtimes on a 10-core laptop with 16 GB of memory, for H3N2 HA (566 sites, 2009�
 
 * building the study from the FASTA takes about 30 s;
 * each MAP fit takes about 10 min and about 4 GB of memory (tasks 1–3);
-* task 2 takes about 45 s per simulated trajectory, so the production setting `M = 1000`
+* task 2 takes about 45 s per simulated trajectory, so the paper's setting of `M = 1000`
   is meant for a cluster, with one prediction date per array task;
-* the notebooks take about 35 s, 2 min and 1 min on synthetic data, plus package compilation the first time.
+* the three notebooks take about 35 s, 2 min and 1 min on synthetic data, plus package
+  compilation the first time.
 
 # Installation
 
@@ -248,8 +250,8 @@ julia --project=. src/fixation_prediction/run_fixation_prediction.jl \
 Each finishes in under a minute and writes to `outputs/`. The positions are then sites of
 a 20-site synthetic alignment rather than HA alignment positions, so task 1 leaves out the
 `Domain` column, and both tasks mark the length in their output names (see below) so that
-a check can never land on a result from the real data. The notebooks cover task 3 on
-synthetic data.
+a check can never land on a result from the real data. The notebooks cover the three tasks
+on synthetic data as well.
 
 ## Output file names
 
@@ -263,24 +265,40 @@ is built by `run_name` in `src/shared/cli.jl`:
 | 2 | `fixation_<subtype>_<protein>_<prediction date>.csv` |
 | 3 | `predictions_<tag>.csv` (and `d1_…`, `output_genmodel_…`, … with the same tag) |
 
-A non-default `--protein-length N` adds `_L<N>`, and in task 2 also puts the run in its own
-`outputs/fixation_prediction/<subtype>_<protein>_<source>_L<N>/`, because `load_results`
-reads a whole directory at once.
+A non-default `--protein-length N` adds `_L<N>` in tasks 1 and 2, and in task 2 also puts
+the run in its own `outputs/fixation_prediction/<subtype>_<protein>_<source>_L<N>/`, because
+`load_results` reads a whole directory at once. Task 3 takes `--protein-length` as well (it
+is what lets the task 3 notebook run on a 20-site alignment), and records it in the study
+manifest, but does not put it in the file name.
 
 # Notebooks and quick checks
 
-Each notebook builds a synthetic population with known selection coefficients (no real
-data needed), runs one task through the same functions as the scripts with small settings,
-and checks basic properties with `@assert`. The synthetic data come from
+There is one notebook per task. Each builds a synthetic population with known selection
+coefficients (no real data needed, though the task 3 one does write its generated FASTA and
+study cache under `data/derived/`), runs one task through the same functions as the scripts
+with small settings, and checks basic properties with `@assert`. The synthetic data come from
 `simulate_population` (`src/shared/synthetic_data.jl`), which uses the negative-binomial
 dynamics of `src/shared/population_simulation.jl`; each notebook states the settings it
 uses.
 
+The task 3 notebook describes its study in a `PredictionConfig` and builds the data matrix
+with `load_or_create_study`, exactly as `run_emd_prediction.jl` does, which also means it
+caches the study under `data/derived/study/`, under the `synthetic` region tag, so its
+artifacts (about 4 MB) sit beside any real study rather than overwrite it. It adds one check
+that only synthetic data allows: that the data matrix reproduces the samples the FASTA was
+written from.
+
+Because the true coefficients are known, the task 1 notebook can measure the fit rather than
+only run it: it compares the MAP estimates with the true ones with and without the
+mutation-flux term (`mu`), in numbers and in a figure. Section 4 of that notebook runs the
+same fit on a real alignment in `data/raw/`, behind a `RUN_REAL` flag that is off by
+default.
+
 | Notebook | Checks |
 |---|---|
-| `01_map_estimation_quickcheck` | FASTA → data matrix round trip; MAP coefficients against the true ones; the 1% / two-time-point allele filter |
+| `01_map_estimation_quickcheck` | FASTA → data matrix round trip; MAP coefficients against the true ones, with and without the mutation term (`mu`); the 1% / two-time-point allele filter |
 | `02_fixation_prediction_quickcheck` | fixation and loss probabilities; prediction day; summary over several dates |
-| `03_emd_prediction_quickcheck` | EMD of every method; the lower-bound ordering; distribution normalisation; `save_pipeline_run` output |
+| `03_emd_prediction_quickcheck` | FASTA → data matrix round trip; EMD of every method; the lower-bound ordering; distribution normalisation; `save_pipeline_run` output |
 
 To run them:
 
@@ -289,8 +307,8 @@ julia --project=. -e 'using IJulia; notebook(dir = "notebooks")'
 ```
 
 or start `jupyter lab` in this folder and pick the **Julia 1.10** kernel. The first cell
-activates the project environment. Notebook 3 needs HiGHS and runs faster with several
-threads. To add a multi-threaded kernel once:
+activates the project environment. The task 3 notebook needs HiGHS and runs faster with
+several threads. To add a multi-threaded kernel once:
 
 ```bash
 julia -e 'using IJulia; IJulia.installkernel("Julia 1.10 (4 threads)", env = Dict("JULIA_NUM_THREADS" => "4"))'

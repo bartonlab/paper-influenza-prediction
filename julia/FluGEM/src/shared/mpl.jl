@@ -274,6 +274,10 @@ MAPestimate(data, date, subtype; ...)
 
 Fit MPL selection coefficients from sequence data up to `date`.
 Returns h, frequency paths, smoothed counts, and time metadata.
+
+`mu` is the per-site mutation rate per generation (one generation = one day) used in the
+mutation-flux term `-mu ∫ (1 - x_0 - x_1) dt`; `mu = 0.0` (the default, and what the real-data
+runs use, since no per-site amino-acid rate is available) drops that term. 
 """
 function MAPestimate(
     data::Matrix{Float64},
@@ -283,6 +287,7 @@ function MAPestimate(
     gamma = 20.0,
     tsmooth = 15.0,
     q = 21,
+    mu = 0.0,
     correlation = true,
     user_start_date::Union{Date,Nothing} = nothing,
 )
@@ -346,10 +351,10 @@ function MAPestimate(
     f_mat = reshape(fr_t0, q, L)'
     ref_s = [argmax(@view f_mat[i, :]) for i in 1:L]
 
-    mu = 0.0
+    mu_f = Float64(mu)
     h = correlation ?
-        processStandard(seqs_observed, effectiveCounts_list, times_measure, mu, L, q, gamma) :
-        processStandardNoCorr(seqs_observed, effectiveCounts_list, times_measure, mu, L, q, gamma)
+        processStandard(seqs_observed, effectiveCounts_list, times_measure, mu_f, L, q, gamma) :
+        processStandardNoCorr(seqs_observed, effectiveCounts_list, times_measure, mu_f, L, q, gamma)
 
     h = normalize_sc(h, ref_s, q, L)
 
